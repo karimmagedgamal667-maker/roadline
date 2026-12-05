@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ROADLINE HUD Prototype</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #000;
+      color: #00ff88;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    #hud-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      transition: transform 0.25s ease;
+    }
+    #hud-wrapper.mirrored {
+      transform: scaleX(-1);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .telemetry {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+    }
+    .speed-box .speed {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .speed-box .unit {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+    .meta-box {
+      text-align: right;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #8affc7;
+    }
+    .controls {
+      position: fixed;
+      bottom: 14px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      z-index: 10;
+    }
+    button {
+      background: rgba(0, 255, 136, 0.12);
+      border: 1px solid rgba(0, 255, 136, 0.5);
+      color: #00ff88;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    button.active {
+      background: #00ff88;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <div id="hud-wrapper" class="mirrored">
+    <canvas id="roadCanvas"></canvas>
+    <div class="telemetry">
+      <div class="speed-box">
+        <div class="speed" id="speedVal">0</div>
+        <div class="unit">KM/H</div>
+      </div>
+      <div class="meta-box">
+        <div>HDG: <span id="hdgVal">--°</span></div>
+        <div>GPS: <span id="gpsStatus">Waiting...</span></div>
+        <div id="coordsVal">Lat: -- | Lon: --</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="mirrorBtn" class="active">Mirror: ON</button>
+    <button id="gpsBtn">Start GPS</button>
+    <button id="curveBtn">Curve Demo: OFF</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('roadCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('hud-wrapper');
+    const speedEl = document.getElementById('speedVal');
+    const hdgEl = document.getElementById('hdgVal');
+    const gpsStatusEl = document.getElementById('gpsStatus');
+    const coordsEl = document.getElementById('coordsVal');
+
+    let mirrored = true;
+    let curveDemo = false;
+    let watchId = null;
+    let currentSpeedKmh = 0;
+    let currentHeading = null;
+    let phase = 0;
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    document.getElementById('mirrorBtn').addEventListener('click', (e) => {
+      mirrored = !mirrored;
+      wrapper.classList.toggle('mirrored', mirrored);
+      e.target.textContent = `Mirror: ${mirrored ? 'ON' : 'OFF'}`;
+      e.target.classList.toggle('active', mirrored);
+    });
+
+    document.getElementById('curveBtn').addEventListener('click', (e) => {
+      curveDemo = !curveDemo;
+      e.target.textContent = `Curve Demo: ${curveDemo ? 'ON' : 'OFF'}`;
+      e.target.classList.toggle('active', curveDemo);
+    });
+
+    document.getElementById('gpsBtn').addEventListener('click', (e) => {
+      if (!navigator.geolocation) {
+        gpsStatusEl.textContent = 'Not Supported';
+        return;
+      }
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        e.target.textContent = 'Start GPS';
+        e.target.classList.remove('active');
+        gpsStatusEl.textContent = 'Stopped';
+        return;
+      }
+
+      gpsStatusEl.textContent = 'Locating...';
+      e.target.textContent = 'Stop GPS';
+      e.target.classList.add('active');
+
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const { latitude, longitude, speed, heading, accuracy } = pos.coords;
+          gpsStatusEl.textContent = `±${Math.round(accuracy)}m`;
+          coordsEl.textContent = `Lat: ${latitude.toFixed(4)} | Lon: ${longitude.toFixed(4)}`;
+          currentSpeedKmh = speed !== null && !Number.isNaN(speed) ? Math.round(speed * 3.6) : 0;
+          currentHeading = heading !== null && !Number.isNaN(heading) ? Math.round(heading) : null;
+          speedEl.textContent = currentSpeedKmh;
+          hdgEl.textContent = currentHeading !== null ? `${currentHeading}°` : '--°';
+        },
+        (err) => {
+          gpsStatusEl.textContent = `Error (${err.code})`;
+        },
+        { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+      );
+    });
+
+    function draw3DGuidanceLine() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const horizonY = h * 0.34;
+      const bottomY = h * 0.88;
+      const steps = 36;
+      const speedFactor = Math.max(0.4, currentSpeedKmh / 40);
+      phase += 0.04 * speedFactor;
+
+      const points = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps; // 0 = near car, 1 = far horizon
+        const perspective = Math.pow(1 - t, 1.65);
+        const y = horizonY + (bottomY - horizonY) * perspective;
+
+        const curveOffset = curveDemo
+          ? Math.sin(t * Math.PI * 1.3 + phase * 0.4) * (w * 0.22) * (1 - perspective * 0.7)
+          : 0;
+
+        const x = w * 0.5 + curveOffset;
+        const lineWidth = Math.max(2, 16 * perspective);
+        points.push({ x, y, lineWidth, t, perspective });
+      }
+
+      // Subtle perspective guide rails
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 255, 136, 0.14)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.5, horizonY);
+      ctx.lineTo(w * 0.2, bottomY);
+      ctx.moveTo(w * 0.5, horizonY);
+      ctx.lineTo(w * 0.8, bottomY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Main 3D green guidance ribbon
+      for (let i = 0; i < points.length - 1; i++) {
+        const p1 = points[i];
+        const p2 = points[i + 1];
+        const dashActive = Math.floor((i + phase * 6) % 4) !== 0;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineCap = 'round';
+        ctx.lineWidth = p1.lineWidth;
+        ctx.strokeStyle = dashActive
+          ? `rgba(0, 255, 136, ${0.25 + 0.75 * p1.perspective})`
+          : `rgba(0, 255, 136, ${0.08 + 0.2 * p1.perspective})`;
+        ctx.shadowColor = '#00ff88';
+        ctx.shadowBlur = 14 * p1.perspective;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function loop() {
+      draw3DGuidanceLine();
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
