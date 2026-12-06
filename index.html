@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#39ff14" />
+  <meta name="theme-color" content="#000000" />
   <title>ROADLINE HUD</title>
   <style>
     :root {
@@ -53,9 +53,9 @@
       height: 100%;
       display: block;
       z-index: 1;
+      pointer-events: none;
     }
 
-    /* Top Speed & Telemetry Row */
     .top-bar {
       position: absolute;
       top: 8px;
@@ -98,7 +98,6 @@
       text-shadow: 0 0 10px var(--phosphor-soft);
     }
 
-    /* Left Box: TRIP LEFT */
     .side-box-left {
       position: absolute;
       top: clamp(58px, 14vh, 92px);
@@ -117,7 +116,6 @@
       pointer-events: none;
     }
 
-    /* Right Box: NEXT TURN */
     .side-box-right {
       position: absolute;
       top: clamp(58px, 14vh, 92px);
@@ -207,13 +205,12 @@
       text-transform: uppercase;
     }
 
-    /* Bottom Control Bar */
     .controls-bar {
       position: absolute;
       bottom: 14px;
       left: 8px;
       right: 8px;
-      z-index: 25;
+      z-index: 30;
       display: flex;
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -258,7 +255,6 @@
       transform: scale(0.96);
     }
 
-    /* Target Modal */
     .modal-backdrop {
       position: absolute;
       inset: 0;
@@ -330,7 +326,6 @@
   <div id="hud-wrapper">
     <canvas id="roadCanvas"></canvas>
 
-    <!-- Speed & GPS Top Row -->
     <div class="top-bar">
       <div class="speed-box">
         <span class="speed-val" id="speedVal">0</span>
@@ -343,7 +338,6 @@
       </div>
     </div>
 
-    <!-- Left Box: TRIP LEFT -->
     <div class="side-box-left">
       <div class="box-title">TRIP LEFT</div>
       <div>
@@ -352,7 +346,6 @@
       </div>
     </div>
 
-    <!-- Right Box: NEXT TURN -->
     <div class="side-box-right">
       <div class="box-title">NEXT TURN</div>
       <div class="turn-row">
@@ -366,19 +359,17 @@
       <div class="turn-big-label" id="nextTurnLabel">FREE DRIVE</div>
     </div>
 
-    <!-- Bottom Controls -->
     <div class="controls-bar" id="controlsBar">
-      <button id="btnGps" class="hideable">Start GPS</button>
-      <button id="btnTarget" class="hideable">Set Target</button>
-      <button id="btnRefresh" class="hideable">Refresh Route</button>
-      <button id="btnClear" class="hideable">Clear</button>
-      <button id="btnMirror" class="hideable">Mirror: OFF</button>
-      <button id="btnAutoTurn" class="hideable active">Auto Turn: ON</button>
-      <button id="btnDemo" class="hideable">Demo: OFF</button>
-      <button id="btnHideBar">Hide Bar</button>
+      <button type="button" id="btnGps" class="hideable">Start GPS</button>
+      <button type="button" id="btnTarget" class="hideable">Set Target</button>
+      <button type="button" id="btnRefresh" class="hideable">Refresh Route</button>
+      <button type="button" id="btnClear" class="hideable">Clear</button>
+      <button type="button" id="btnMirror" class="hideable">Mirror: OFF</button>
+      <button type="button" id="btnAutoTurn" class="hideable active">Auto Turn: ON</button>
+      <button type="button" id="btnDemo" class="hideable">Demo: OFF</button>
+      <button type="button" id="btnHideBar">Hide Bar</button>
     </div>
 
-    <!-- Target Coordinates Modal -->
     <div class="modal-backdrop" id="targetModal">
       <div class="modal-card">
         <h3>Destination Coordinates (Lat, Lon)</h3>
@@ -388,9 +379,9 @@
           <input type="number" step="any" id="inputLon" placeholder="Lon (e.g. 31.3250)" />
         </div>
         <div class="modal-actions">
-          <button id="btnUseCurrent">Use Current GPS</button>
-          <button id="btnBuildRoute" class="active">Build Route</button>
-          <button id="btnCancelModal">Cancel</button>
+          <button type="button" id="btnUseCurrent">Use Current GPS</button>
+          <button type="button" id="btnBuildRoute" class="active">Build Route</button>
+          <button type="button" id="btnCancelModal">Cancel</button>
         </div>
       </div>
     </div>
@@ -438,6 +429,7 @@
     let autoTurn = true;
     let demoMode = 0; // 0: OFF, 1: RIGHT, 2: LEFT, 3: U-TURN
     let dashOffset = 0;
+    let currentSpeedKmh = 0;
 
     let currentManeuver = {
       type: "straight",
@@ -507,9 +499,65 @@
       return { type: "straight", label: "GO STRAIGHT" };
     }
 
+    function updateNavigationProgress() {
+      if (!currentPos || !targetCoords) {
+        if (!demoMode) {
+          tripLeftDistEl.textContent = "--";
+          tripStatusEl.textContent = "No target";
+          nextTurnDistEl.textContent = "-- m";
+          setManeuverVisual("straight", "FREE DRIVE");
+        }
+        return;
+      }
+
+      const totalRemaining = calcDistanceMeters(
+        currentPos.lat,
+        currentPos.lon,
+        targetCoords.lat,
+        targetCoords.lon
+      );
+      tripLeftDistEl.textContent = formatDistance(totalRemaining);
+
+      if (routeSteps.length > 0) {
+        let closestIdx = 0;
+        let minDist = Infinity;
+
+        for (let i = 0; i < routeSteps.length; i++) {
+          const stepLoc = routeSteps[i].location;
+          const d = calcDistanceMeters(currentPos.lat, currentPos.lon, stepLoc.lat, stepLoc.lon);
+          if (d < minDist) {
+            minDist = d;
+            closestIdx = i;
+          }
+        }
+
+        const nextIdx = Math.min(closestIdx + 1, routeSteps.length - 1);
+        const upcomingStep = routeSteps[nextIdx] || routeSteps[closestIdx];
+        const distToTurn = calcDistanceMeters(
+          currentPos.lat,
+          currentPos.lon,
+          upcomingStep.location.lat,
+          upcomingStep.location.lon
+        );
+
+        nextTurnDistEl.textContent = formatDistance(distToTurn);
+        if (autoTurn) {
+          const parsed = parseOsrmManeuver(upcomingStep);
+          setManeuverVisual(parsed.type, parsed.label);
+        }
+        tripStatusEl.textContent = totalRemaining < 25 ? "Arrived" : "Route Active";
+      } else {
+        nextTurnDistEl.textContent = formatDistance(totalRemaining);
+        if (autoTurn) {
+          setManeuverVisual("straight", "DIRECT");
+        }
+        tripStatusEl.textContent = "Direct Target";
+      }
+    }
+
     async function buildRoute() {
       if (!currentPos) {
-        alert("Please start GPS first so we know your starting location.");
+        tripStatusEl.textContent = "Start GPS first";
         return;
       }
       if (!targetCoords) return;
@@ -543,3 +591,225 @@
       }
     }
 
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator && !wakeLock) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (_) {}
+    }
+
+    function toggleGps() {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+        btnGps.textContent = "Start GPS";
+        btnGps.classList.remove("active");
+        gpsAccEl.textContent = "Stopped";
+        return;
+      }
+
+      if (!("geolocation" in navigator)) {
+        gpsAccEl.textContent = "No GPS";
+        return;
+      }
+
+      btnGps.textContent = "GPS: ON";
+      btnGps.classList.add("active");
+      gpsAccEl.textContent = "Locating...";
+      requestWakeLock();
+
+      watchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          currentPos = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude
+          };
+
+          latValEl.textContent = currentPos.lat.toFixed(4);
+          lonValEl.textContent = currentPos.lon.toFixed(4);
+          gpsAccEl.textContent = `±${Math.round(pos.coords.accuracy || 0)}m`;
+
+          if (pos.coords.heading != null && !isNaN(pos.coords.heading)) {
+            hdgValEl.textContent = `${Math.round(pos.coords.heading)}°`;
+          }
+
+          if (pos.coords.speed != null && !isNaN(pos.coords.speed) && demoMode === 0) {
+            currentSpeedKmh = Math.max(0, Math.round(pos.coords.speed * 3.6));
+            speedValEl.textContent = String(currentSpeedKmh);
+          }
+
+          updateNavigationProgress();
+        },
+        (err) => {
+          console.warn(err);
+          gpsAccEl.textContent = "Denied/Err";
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 1000,
+          timeout: 15000
+        }
+      );
+    }
+
+    function applyDemoMode(mode) {
+      demoMode = mode;
+      if (demoMode === 0) {
+        btnDemo.textContent = "Demo: OFF";
+        btnDemo.classList.remove("active");
+        currentSpeedKmh = 0;
+        speedValEl.textContent = "0";
+        nextTurnDistEl.textContent = "-- m";
+        setManeuverVisual("straight", "FREE DRIVE");
+        updateNavigationProgress();
+        return;
+      }
+
+      btnDemo.classList.add("active");
+      currentSpeedKmh = 65;
+      speedValEl.textContent = "65";
+      nextTurnDistEl.textContent = "180 m";
+
+      if (demoMode === 1) {
+        btnDemo.textContent = "Demo: RIGHT";
+        setManeuverVisual("right", "TURN RIGHT");
+      } else if (demoMode === 2) {
+        btnDemo.textContent = "Demo: LEFT";
+        setManeuverVisual("left", "TURN LEFT");
+      } else {
+        btnDemo.textContent = "Demo: U-TURN";
+        setManeuverVisual("uturn-left", "U-TURN");
+      }
+    }
+
+    btnGps.addEventListener("click", toggleGps);
+
+    btnTarget.addEventListener("click", () => {
+      if (targetCoords) {
+        inputLat.value = targetCoords.lat;
+        inputLon.value = targetCoords.lon;
+      }
+      targetModal.classList.add("open");
+    });
+
+    btnCancelModal.addEventListener("click", () => {
+      targetModal.classList.remove("open");
+    });
+
+    btnUseCurrent.addEventListener("click", () => {
+      if (currentPos) {
+        inputLat.value = currentPos.lat.toFixed(6);
+        inputLon.value = currentPos.lon.toFixed(6);
+      } else {
+        tripStatusEl.textContent = "Start GPS first";
+      }
+    });
+
+    btnBuildRoute.addEventListener("click", () => {
+      const lat = parseFloat(inputLat.value);
+      const lon = parseFloat(inputLon.value);
+      if (isNaN(lat) || isNaN(lon)) {
+        tripStatusEl.textContent = "Invalid coords";
+        return;
+      }
+      targetCoords = { lat, lon };
+      targetModal.classList.remove("open");
+      buildRoute();
+    });
+
+    btnRefresh.addEventListener("click", () => {
+      if (targetCoords) {
+        buildRoute();
+      } else {
+        updateNavigationProgress();
+      }
+    });
+
+    btnClear.addEventListener("click", () => {
+      targetCoords = null;
+      routeSteps = [];
+      applyDemoMode(0);
+      tripLeftDistEl.textContent = "--";
+      tripStatusEl.textContent = "No target";
+      nextTurnDistEl.textContent = "-- m";
+      setManeuverVisual("straight", "FREE DRIVE");
+    });
+
+    btnMirror.addEventListener("click", () => {
+      isMirrored = !isMirrored;
+      hudWrapper.classList.toggle("mirrored", isMirrored);
+      btnMirror.textContent = isMirrored ? "Mirror: ON" : "Mirror: OFF";
+      btnMirror.classList.toggle("active", isMirrored);
+    });
+
+    btnAutoTurn.addEventListener("click", () => {
+      autoTurn = !autoTurn;
+      btnAutoTurn.textContent = autoTurn ? "Auto Turn: ON" : "Auto Turn: OFF";
+      btnAutoTurn.classList.toggle("active", autoTurn);
+      updateNavigationProgress();
+    });
+
+    btnDemo.addEventListener("click", () => {
+      applyDemoMode((demoMode + 1) % 4);
+    });
+
+    btnHideBar.addEventListener("click", () => {
+      const isHidden = controlsBar.classList.toggle("hidden-mode");
+      btnHideBar.textContent = isHidden ? "Show Bar" : "Hide Bar";
+      btnHideBar.classList.toggle("active", isHidden);
+    });
+
+    function drawHudRoad() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const vanishY = h * 0.34;
+      const centerTopX = w * 0.5;
+      let curveOffset = 0;
+
+      if (currentManeuver.type.includes("right")) curveOffset = w * 0.11;
+      else if (currentManeuver.type.includes("left")) curveOffset = -w * 0.11;
+
+      const topCenter = centerTopX + curveOffset;
+      const topHalfW = w * 0.08;
+      const botHalfW = w * 0.44;
+
+      ctx.save();
+      ctx.strokeStyle = "#39ff14";
+      ctx.shadowColor = "rgba(57, 255, 20, 0.7)";
+      ctx.shadowBlur = 12;
+
+      // Left and right road edges
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(topCenter - topHalfW, vanishY);
+      ctx.quadraticCurveTo(w * 0.5 + curveOffset * 0.45, h * 0.65, w * 0.5 - botHalfW, h);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(topCenter + topHalfW, vanishY);
+      ctx.quadraticCurveTo(w * 0.5 + curveOffset * 0.45, h * 0.65, w * 0.5 + botHalfW, h);
+      ctx.stroke();
+
+      // Animated center dashed lane
+      const speedFactor = demoMode > 0 ? 4.5 : Math.max(0.6, currentSpeedKmh * 0.08);
+      dashOffset = (dashOffset + speedFactor) % 48;
+
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([22, 26]);
+      ctx.lineDashOffset = -dashOffset;
+      ctx.beginPath();
+      ctx.moveTo(topCenter, vanishY);
+      ctx.quadraticCurveTo(w * 0.5 + curveOffset * 0.45, h * 0.65, w * 0.5, h);
+      ctx.stroke();
+
+      ctx.restore();
+      requestAnimationFrame(drawHudRoad);
+    }
+
+    drawHudRoad();
+  </script>
+</body>
+</html>
