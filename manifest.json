@@ -1,10 +1,19 @@
 {
   "name": "ROADLINE HUD",
   "short_name": "ROADLINE",
+  "description": "Phosphor windshield HUD navigation for driving",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#000000",
-  "theme_color": "#39ff14"
+  "theme_color": "#39ff14",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='96' fill='%23000000'/><rect x='24' y='24' width='464' height='464' rx='76' fill='none' stroke='%2339ff14' stroke-width='16'/><path d='M256 390V122M176 202l80-80 80 80' fill='none' stroke='%237dff52' stroke-width='34' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
