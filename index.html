@@ -767,10 +767,16 @@
 
       const vanishY = h * 0.34;
       const centerTopX = w * 0.5;
+      const isUTurn = currentManeuver.type.includes("uturn");
       let curveOffset = 0;
 
-      if (currentManeuver.type.includes("right")) curveOffset = w * 0.11;
-      else if (currentManeuver.type.includes("left")) curveOffset = -w * 0.11;
+      if (isUTurn) {
+        curveOffset = currentManeuver.type.includes("right") ? w * 0.06 : -w * 0.06;
+      } else if (currentManeuver.type.includes("right")) {
+        curveOffset = w * 0.11;
+      } else if (currentManeuver.type.includes("left")) {
+        curveOffset = -w * 0.11;
+      }
 
       const topCenter = centerTopX + curveOffset;
       const topHalfW = w * 0.08;
@@ -802,6 +808,27 @@
       ctx.moveTo(topCenter, vanishY);
       ctx.quadraticCurveTo(w * 0.5 + curveOffset * 0.45, h * 0.65, w * 0.5, h);
       ctx.stroke();
+
+      if (isUTurn) {
+        ctx.setLineDash([]);
+        ctx.lineWidth = 3.5;
+        const loopCenterX = w * 0.5;
+        const loopCenterY = h * 0.52;
+        const radius = Math.min(w, h) * 0.095;
+        const goRight = currentManeuver.type.includes("right");
+
+        ctx.beginPath();
+        ctx.moveTo(loopCenterX, h * 0.74);
+        ctx.lineTo(loopCenterX, loopCenterY);
+        if (goRight) {
+          ctx.arc(loopCenterX + radius, loopCenterY, radius, Math.PI, 0, false);
+          ctx.lineTo(loopCenterX + radius * 2, h * 0.72);
+        } else {
+          ctx.arc(loopCenterX - radius, loopCenterY, radius, 0, Math.PI, true);
+          ctx.lineTo(loopCenterX - radius * 2, h * 0.72);
+        }
+        ctx.stroke();
+      }
 
       ctx.restore();
       requestAnimationFrame(drawHudRoad);
