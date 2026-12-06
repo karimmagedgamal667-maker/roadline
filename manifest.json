@@ -2,12 +2,12 @@
   "name": "ROADLINE HUD",
   "short_name": "ROADLINE",
   "description": "Phosphor windshield HUD navigation for driving",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "https://karimmagedgamal667-maker.github.io/roadline/",
+  "scope": "https://karimmagedgamal667-maker.github.io/roadline/",
   "display": "standalone",
   "orientation": "landscape",
   "background_color": "#000000",
-  "theme_color": "#39ff14",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "./61764%20(1).png",
