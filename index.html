@@ -781,7 +781,6 @@
       ctx.shadowColor = "rgba(57, 255, 20, 0.7)";
       ctx.shadowBlur = 12;
 
-      // Left and right road edges
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(topCenter - topHalfW, vanishY);
@@ -793,7 +792,6 @@
       ctx.quadraticCurveTo(w * 0.5 + curveOffset * 0.45, h * 0.65, w * 0.5 + botHalfW, h);
       ctx.stroke();
 
-      // Animated center dashed lane
       const speedFactor = demoMode > 0 ? 4.5 : Math.max(0.6, currentSpeedKmh * 0.08);
       dashOffset = (dashOffset + speedFactor) % 48;
 
