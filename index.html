@@ -6,10 +6,11 @@
   <title>ROADLINE HUD</title>
   <style>
     :root {
-      --neon: #00ff88;
-      --neon-glow: rgba(0, 255, 136, 0.65);
-      --neon-soft: rgba(0, 255, 136, 0.2);
-      --warn: #ffcc00;
+      --phosphor: #39ff14;
+      --phosphor-bright: #7dff52;
+      --phosphor-glow: rgba(57, 255, 20, 0.85);
+      --phosphor-soft: rgba(57, 255, 20, 0.25);
+      --phosphor-panel: rgba(8, 28, 4, 0.78);
       --bg: #000000;
     }
 
@@ -25,7 +26,7 @@
       width: 100%;
       height: 100%;
       background: var(--bg);
-      color: var(--neon);
+      color: var(--phosphor);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overflow: hidden;
     }
@@ -52,160 +53,162 @@
       z-index: 1;
     }
 
-    /* Top HUD Layout */
-    .top-hud {
+    /* Top Speed & Telemetry Row */
+    .top-bar {
       position: absolute;
-      top: 10px;
+      top: 8px;
       left: 14px;
       right: 14px;
-      z-index: 10;
+      z-index: 12;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 10px;
       pointer-events: none;
     }
 
-    /* Speedometer */
     .speed-box {
       display: flex;
       align-items: baseline;
       gap: 6px;
-      text-shadow: 0 0 18px var(--neon-glow);
-      min-width: 110px;
+      color: var(--phosphor-bright);
+      text-shadow: 0 0 14px var(--phosphor-glow), 0 0 28px var(--phosphor-glow);
     }
 
     .speed-val {
-      font-size: clamp(3.4rem, 8.5vw, 5.4rem);
+      font-size: clamp(2.8rem, 7vw, 4.4rem);
       font-weight: 900;
       line-height: 0.9;
       letter-spacing: -2px;
     }
 
     .speed-unit {
-      font-size: clamp(0.95rem, 2.2vw, 1.3rem);
+      font-size: clamp(0.85rem, 1.8vw, 1.15rem);
       font-weight: 800;
-      opacity: 0.9;
+      color: var(--phosphor);
     }
 
-    /* BIGGER, HIGH-CONTRAST NAVIGATION CARD */
-    .nav-card {
-      flex: 1;
-      max-width: 540px;
-      background: rgba(0, 18, 9, 0.86);
-      border: 2.5px solid var(--neon);
-      border-radius: 18px;
-      padding: 10px 18px;
-      box-shadow: 0 0 24px rgba(0, 255, 136, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .turn-main {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .turn-icon-box {
-      width: clamp(58px, 9vw, 82px);
-      height: clamp(58px, 9vw, 82px);
-      border-radius: 14px;
-      background: rgba(0, 255, 136, 0.12);
-      border: 2px solid rgba(0, 255, 136, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .turn-icon-box svg {
-      width: 78%;
-      height: 78%;
-      stroke: var(--neon);
-      fill: none;
-      stroke-width: 3.4;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-      filter: drop-shadow(0 0 8px var(--neon-glow));
-    }
-
-    .turn-details {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .hud-label {
-      font-size: clamp(0.75rem, 1.6vw, 0.95rem);
-      font-weight: 800;
-      letter-spacing: 1.4px;
-      opacity: 0.85;
-      text-transform: uppercase;
-    }
-
-    .turn-dist {
-      font-size: clamp(2.1rem, 5.2vw, 3.3rem);
-      font-weight: 900;
-      line-height: 1.02;
-      text-shadow: 0 0 14px var(--neon-glow);
-      white-space: nowrap;
-    }
-
-    .turn-type-text {
-      font-size: clamp(1rem, 2.3vw, 1.35rem);
-      font-weight: 900;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    .nav-divider {
-      width: 2px;
-      align-self: stretch;
-      background: rgba(0, 255, 136, 0.3);
-    }
-
-    .trip-details {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: center;
-      text-align: right;
-      min-width: 115px;
-    }
-
-    .trip-dist {
-      font-size: clamp(1.7rem, 4vw, 2.5rem);
-      font-weight: 900;
-      line-height: 1.05;
-      text-shadow: 0 0 12px var(--neon-glow);
-      white-space: nowrap;
-    }
-
-    .trip-sub {
-      font-size: clamp(0.85rem, 1.8vw, 1.05rem);
-      font-weight: 700;
-      opacity: 0.85;
-      margin-top: 2px;
-    }
-
-    /* Telemetry top-right */
     .telemetry-box {
       text-align: right;
-      font-size: clamp(0.72rem, 1.4vw, 0.88rem);
-      font-weight: 700;
-      line-height: 1.35;
-      opacity: 0.85;
-      min-width: 115px;
+      font-size: clamp(0.72rem, 1.35vw, 0.88rem);
+      font-weight: 800;
+      line-height: 1.3;
+      color: var(--phosphor);
+      text-shadow: 0 0 10px var(--phosphor-soft);
+    }
+
+    /* Left Box: TRIP LEFT */
+    .side-box-left {
+      position: absolute;
+      top: clamp(68px, 16vh, 110px);
+      left: clamp(12px, 3vw, 28px);
+      width: clamp(150px, 26vw, 270px);
+      min-height: clamp(120px, 28vh, 210px);
+      z-index: 10;
+      background: var(--phosphor-panel);
+      border: 3px solid var(--phosphor);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 0 18px var(--phosphor-glow), inset 0 0 14px var(--phosphor-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    /* Right Box: NEXT TURN */
+    .side-box-right {
+      position: absolute;
+      top: clamp(68px, 16vh, 110px);
+      right: clamp(12px, 3vw, 28px);
+      width: clamp(165px, 28vw, 295px);
+      min-height: clamp(120px, 28vh, 210px);
+      z-index: 10;
+      background: var(--phosphor-panel);
+      border: 3px solid var(--phosphor);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 0 18px var(--phosphor-glow), inset 0 0 14px var(--phosphor-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .box-title {
+      font-size: clamp(1rem, 2.4vw, 1.5rem);
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      color: var(--phosphor-bright);
+      text-shadow: 0 0 12px var(--phosphor-glow);
+      text-transform: uppercase;
+    }
+
+    .trip-big-val {
+      font-size: clamp(2.1rem, 5.2vw, 3.5rem);
+      font-weight: 900;
+      color: var(--phosphor-bright);
+      line-height: 1.05;
+      text-shadow: 0 0 16px var(--phosphor-glow), 0 0 30px var(--phosphor-glow);
+      margin-top: 6px;
+    }
+
+    .trip-sub-label {
+      font-size: clamp(0.85rem, 1.8vw, 1.15rem);
+      font-weight: 800;
+      color: var(--phosphor);
+      text-shadow: 0 0 10px var(--phosphor-soft);
+      margin-top: 4px;
+    }
+
+    .turn-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .turn-icon-wrap {
+      width: clamp(46px, 7.5vw, 68px);
+      height: clamp(46px, 7.5vw, 68px);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .turn-icon-wrap svg {
+      width: 100%;
+      height: 100%;
+      stroke: var(--phosphor-bright);
+      fill: none;
+      stroke-width: 3.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      filter: drop-shadow(0 0 10px var(--phosphor-glow));
+    }
+
+    .turn-big-dist {
+      font-size: clamp(2rem, 5vw, 3.3rem);
+      font-weight: 900;
+      color: var(--phosphor-bright);
+      line-height: 1;
+      text-shadow: 0 0 16px var(--phosphor-glow), 0 0 30px var(--phosphor-glow);
+    }
+
+    .turn-big-label {
+      font-size: clamp(0.95rem, 2.2vw, 1.4rem);
+      font-weight: 900;
+      color: var(--phosphor);
+      text-shadow: 0 0 12px var(--phosphor-glow);
+      letter-spacing: 0.8px;
+      margin-top: 6px;
+      text-transform: uppercase;
     }
 
     /* Bottom Control Bar */
     .controls-bar {
       position: absolute;
-      bottom: 10px;
+      bottom: 8px;
       left: 10px;
       right: 10px;
       z-index: 20;
@@ -220,21 +223,24 @@
     }
 
     button {
-      background: rgba(0, 22, 11, 0.9);
-      color: var(--neon);
-      border: 1.5px solid var(--neon);
+      background: rgba(6, 22, 3, 0.92);
+      color: var(--phosphor);
+      border: 1.5px solid var(--phosphor);
       border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.82rem;
+      padding: 7px 11px;
+      font-size: 0.8rem;
       font-weight: 800;
+      text-shadow: 0 0 8px var(--phosphor-soft);
+      box-shadow: 0 0 10px rgba(57, 255, 20, 0.25);
       cursor: pointer;
       transition: all 0.15s ease;
     }
 
     button.active {
-      background: var(--neon);
-      color: #000;
-      box-shadow: 0 0 14px var(--neon-glow);
+      background: var(--phosphor);
+      color: #000000;
+      text-shadow: none;
+      box-shadow: 0 0 18px var(--phosphor-glow);
     }
 
     button:active {
@@ -246,7 +252,7 @@
       position: absolute;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
@@ -260,21 +266,24 @@
     .modal-card {
       width: 100%;
       max-width: 460px;
-      background: #03140b;
-      border: 2px solid var(--neon);
+      background: #051702;
+      border: 2.5px solid var(--phosphor);
       border-radius: 16px;
       padding: 18px;
-      box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+      box-shadow: 0 0 28px var(--phosphor-glow);
     }
 
     .modal-card h3 {
       font-size: 1.15rem;
+      color: var(--phosphor-bright);
+      text-shadow: 0 0 10px var(--phosphor-glow);
       margin-bottom: 6px;
     }
 
     .modal-card p {
       font-size: 0.85rem;
-      opacity: 0.85;
+      color: var(--phosphor);
+      opacity: 0.9;
       margin-bottom: 12px;
       line-height: 1.4;
     }
@@ -288,13 +297,14 @@
     .input-row input {
       width: 100%;
       background: #000;
-      border: 1.5px solid var(--neon);
+      border: 1.5px solid var(--phosphor);
       border-radius: 10px;
       padding: 10px;
-      color: var(--neon);
+      color: var(--phosphor-bright);
       font-size: 0.95rem;
       font-weight: 700;
       outline: none;
+      box-shadow: 0 0 10px var(--phosphor-soft);
     }
 
     .modal-actions {
@@ -303,59 +313,46 @@
       justify-content: flex-end;
       gap: 8px;
     }
-
-    @media (max-width: 680px) {
-      .telemetry-box {
-        display: none;
-      }
-      .nav-card {
-        padding: 8px 12px;
-        gap: 10px;
-      }
-    }
   </style>
 </head>
 <body>
   <div id="hud-wrapper">
     <canvas id="roadCanvas"></canvas>
 
-    <div class="top-hud">
-      <!-- Speed -->
+    <!-- Speed & GPS Top Row -->
+    <div class="top-bar">
       <div class="speed-box">
         <span class="speed-val" id="speedVal">0</span>
         <span class="speed-unit">KM/H</span>
       </div>
 
-      <!-- Large Navigation Box -->
-      <div class="nav-card">
-        <div class="turn-main">
-          <div class="turn-icon-box" id="turnIconBox">
-            <!-- Default straight arrow -->
-            <svg viewBox="0 0 24 24">
-              <path d="M12 19V5M5 12l7-7 7 7" />
-            </svg>
-          </div>
-          <div class="turn-details">
-            <span class="hud-label">NEXT TURN</span>
-            <div class="turn-dist" id="nextTurnDist">-- m</div>
-            <div class="turn-type-text" id="nextTurnLabel">FREE DRIVE</div>
-          </div>
-        </div>
-
-        <div class="nav-divider"></div>
-
-        <div class="trip-details">
-          <span class="hud-label">TRIP LEFT</span>
-          <div class="trip-dist" id="tripLeftDist">--</div>
-          <div class="trip-sub" id="tripStatus">No target</div>
-        </div>
-      </div>
-
-      <!-- GPS Telemetry -->
       <div class="telemetry-box">
-        <div>HDG: <span id="hdgVal">--°</span> | GPS: <span id="gpsAcc">Off</span></div>
+        <div>HDG: <span id="hdgVal">--°</span> | GPS: <span id="gpsAcc">Ready</span></div>
         <div>Lat: <span id="latVal">--</span> | Lon: <span id="lonVal">--</span></div>
       </div>
+    </div>
+
+    <!-- Left Box: TRIP LEFT -->
+    <div class="side-box-left">
+      <div class="box-title">TRIP LEFT</div>
+      <div>
+        <div class="trip-big-val" id="tripLeftDist">--</div>
+        <div class="trip-sub-label" id="tripStatus">No target</div>
+      </div>
+    </div>
+
+    <!-- Right Box: NEXT TURN -->
+    <div class="side-box-right">
+      <div class="box-title">NEXT TURN</div>
+      <div class="turn-row">
+        <div class="turn-icon-wrap" id="turnIconBox">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 20V4M6 10l6-6 6 6" />
+          </svg>
+        </div>
+        <div class="turn-big-dist" id="nextTurnDist">-- m</div>
+      </div>
+      <div class="turn-big-label" id="nextTurnLabel">FREE DRIVE</div>
     </div>
 
     <!-- Bottom Controls -->
@@ -389,7 +386,6 @@
   </div>
 
   <script>
-    // DOM References
     const hudWrapper = document.getElementById("hud-wrapper");
     const canvas = document.getElementById("roadCanvas");
     const ctx = canvas.getContext("2d");
@@ -422,26 +418,21 @@
     const btnBuildRoute = document.getElementById("btnBuildRoute");
     const btnCancelModal = document.getElementById("btnCancelModal");
 
-    // App State
     let watchId = null;
     let wakeLock = null;
-    let currentPos = null; // { lat, lon, speedKmh, heading }
-    let targetCoords = null; // { lat, lon }
+    let currentPos = null;
+    let targetCoords = null;
     let routeSteps = [];
     let isMirrored = false;
     let autoTurn = true;
     let demoMode = 0; // 0: OFF, 1: RIGHT, 2: LEFT, 3: U-TURN
     let dashOffset = 0;
 
-    // Current maneuver visual state
-    // maneuverType: 'straight' | 'right' | 'left' | 'sharp-right' | 'sharp-left' | 'uturn-left' | 'uturn-right' | 'arrive'
     let currentManeuver = {
       type: "straight",
-      label: "FREE DRIVE",
-      turnBias: 0 // -1 to +1
+      label: "FREE DRIVE"
     };
 
-    // SVG Icons for Maneuvers
     const ICONS = {
       straight: `<svg viewBox="0 0 24 24"><path d="M12 20V4M6 10l6-6 6 6"/></svg>`,
       right: `<svg viewBox="0 0 24 24"><path d="M7 20v-7a4 4 0 0 1 4-4h7M14 5l4 4-4 4"/></svg>`,
@@ -460,7 +451,6 @@
       nextTurnLabelEl.textContent = label;
     }
 
-    // Resize Canvas
     function resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = window.innerWidth * dpr;
@@ -470,7 +460,6 @@
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
 
-    // Haversine Distance (meters)
     function calcDistanceMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
       const toRad = (deg) => (deg * Math.PI) / 180;
@@ -488,43 +477,25 @@
       return `${(meters / 1000).toFixed(2)} km`;
     }
 
-    // Parse OSRM Maneuver into clear type & label
     function parseOsrmManeuver(step) {
-      if (!step || !step.maneuver) {
-        return { type: "straight", label: "CONTINUE" };
-      }
+      if (!step || !step.maneuver) return { type: "straight", label: "CONTINUE" };
       const mType = step.maneuver.type || "";
       const mod = step.maneuver.modifier || "";
 
-      if (mType === "arrive") {
-        return { type: "arrive", label: "ARRIVE" };
-      }
-
+      if (mType === "arrive") return { type: "arrive", label: "ARRIVE" };
       if (mod.includes("uturn") || mType === "uturn") {
-        const isRight = mod.includes("right");
         return {
-          type: isRight ? "uturn-right" : "uturn-left",
+          type: mod.includes("right") ? "uturn-right" : "uturn-left",
           label: "U-TURN"
         };
       }
-
-      if (mod.includes("sharp right")) {
-        return { type: "sharp-right", label: "SHARP RIGHT" };
-      }
-      if (mod.includes("sharp left")) {
-        return { type: "sharp-left", label: "SHARP LEFT" };
-      }
-      if (mod.includes("right")) {
-        return { type: "right", label: "TURN RIGHT" };
-      }
-      if (mod.includes("left")) {
-        return { type: "left", label: "TURN LEFT" };
-      }
-
+      if (mod.includes("sharp right")) return { type: "sharp-right", label: "SHARP RIGHT" };
+      if (mod.includes("sharp left")) return { type: "sharp-left", label: "SHARP LEFT" };
+      if (mod.includes("right")) return { type: "right", label: "TURN RIGHT" };
+      if (mod.includes("left")) return { type: "left", label: "TURN LEFT" };
       return { type: "straight", label: "GO STRAIGHT" };
     }
 
-    // Fetch Route from OSRM
     async function buildRoute() {
       if (!currentPos) {
         alert("Please start GPS first so we know your starting location.");
@@ -561,11 +532,9 @@
       }
     }
 
-    // Update Countdown to Next Turn & Remaining Trip
     function updateNavigationProgress() {
       if (!currentPos || !routeSteps.length) return;
 
-      // Advance past steps we are already within 18m of (except final arrive)
       while (routeSteps.length > 1) {
         const nextManeuverLoc = routeSteps[1].location;
         const distToNext = calcDistanceMeters(
@@ -589,7 +558,6 @@
         upcomingStep.location.lon
       );
 
-      // Sum remaining distance
       let totalRemaining = distToTurn;
       for (let i = 1; i < routeSteps.length - 1; i++) {
         totalRemaining += routeSteps[i].distance;
@@ -602,7 +570,6 @@
       setManeuverVisual(parsed.type, parsed.label);
     }
 
-    // WakeLock helper
     async function requestWakeLock() {
       try {
         if ("wakeLock" in navigator) {
@@ -611,7 +578,6 @@
       } catch (e) {}
     }
 
-    // GPS Toggle
     btnGps.addEventListener("click", () => {
       if (watchId !== null) {
         navigator.geolocation.clearWatch(watchId);
@@ -658,22 +624,12 @@
           gpsAccEl.textContent = "Err";
           console.warn(err);
         },
-        {
-          enableHighAccuracy: true,
-          maximumAge: 1000,
-          timeout: 10000
-        }
+        { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
       );
     });
 
-    // Modal Controls
-    btnTarget.addEventListener("click", () => {
-      targetModal.classList.add("open");
-    });
-
-    btnCancelModal.addEventListener("click", () => {
-      targetModal.classList.remove("open");
-    });
+    btnTarget.addEventListener("click", () => targetModal.classList.add("open"));
+    btnCancelModal.addEventListener("click", () => targetModal.classList.remove("open"));
 
     btnUseCurrent.addEventListener("click", () => {
       if (!currentPos) {
@@ -728,7 +684,6 @@
       btnAutoTurn.classList.toggle("active", autoTurn);
     });
 
-    // Cycle Demo Modes: OFF -> RIGHT -> LEFT -> U-TURN
     btnDemo.addEventListener("click", () => {
       demoMode = (demoMode + 1) % 4;
       if (demoMode === 0) {
@@ -761,28 +716,34 @@
       btnHideBar.textContent = hidden ? "Show Bar" : "Hide Bar";
     });
 
-    // 3D Thick Road & Distinct Maneuver Renderer
     function drawHudScene() {
       const w = window.innerWidth;
       const h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
 
-      const horizonY = h * 0.34;
-      const bottomY = h * 0.96;
+      const horizonY = h * 0.24;
+      const bottomY = h * 0.90;
       const centerX = w * 0.5;
 
-      // Subtle Perspective Road Borders
+      // 1. Phosphor Road Frame in Center
       ctx.save();
-      ctx.strokeStyle = "rgba(0, 255, 136, 0.22)";
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "#39ff14";
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = "#39ff14";
+      ctx.shadowBlur = 18;
+
+      const topHalfW = w * 0.025;
+      const botHalfW = w * 0.16;
+
       ctx.beginPath();
-      ctx.moveTo(centerX - w * 0.03, horizonY);
-      ctx.lineTo(centerX - w * 0.36, bottomY);
-      ctx.moveTo(centerX + w * 0.03, horizonY);
-      ctx.lineTo(centerX + w * 0.36, bottomY);
+      ctx.moveTo(centerX - topHalfW, horizonY);
+      ctx.lineTo(centerX - botHalfW, bottomY);
+      ctx.moveTo(centerX + topHalfW, horizonY);
+      ctx.lineTo(centerX + botHalfW, bottomY);
       ctx.stroke();
       ctx.restore();
 
+      // 2. Bright Phosphor Guide Line / U-Turn inside the frame
       const activeType = autoTurn ? currentManeuver.type : "straight";
       const speedFactor = currentPos && currentPos.speedKmh > 2 ? Math.min(currentPos.speedKmh / 35, 2.5) : 0.65;
       dashOffset = (dashOffset - speedFactor * 1.4) % 48;
@@ -790,77 +751,67 @@
       ctx.save();
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.shadowColor = "#00ff88";
-      ctx.shadowBlur = 24;
-      ctx.strokeStyle = "#00ff88";
+      ctx.shadowColor = "#39ff14";
+      ctx.shadowBlur = 30;
+      ctx.strokeStyle = "#7dff52";
 
-      // Check if U-Turn maneuver: draw a bold 3D U-loop path!
       if (activeType === "uturn-left" || activeType === "uturn-right") {
         const dir = activeType === "uturn-right" ? 1 : -1;
-        const loopTopY = h * 0.43;
-        const loopWidth = Math.min(w * 0.24, 230) * dir;
+        const loopTopY = h * 0.36;
+        const loopWidth = Math.min(w * 0.11, 120) * dir;
 
-        // Thick outer glow U-path
-        ctx.setLineDash([28, 18]);
+        ctx.setLineDash([24, 16]);
         ctx.lineDashOffset = dashOffset;
-        ctx.lineWidth = 18;
+        ctx.lineWidth = 16;
 
         ctx.beginPath();
-        // Start from bottom center going up
-        ctx.moveTo(centerX - loopWidth * 0.28, bottomY);
-        ctx.lineTo(centerX - loopWidth * 0.28, loopTopY + 55);
-        // U-turn arch at top
+        ctx.moveTo(centerX - loopWidth * 0.35, bottomY - 10);
+        ctx.lineTo(centerX - loopWidth * 0.35, loopTopY + 40);
         ctx.bezierCurveTo(
-          centerX - loopWidth * 0.28,
-          loopTopY - 25,
-          centerX + loopWidth * 0.85,
-          loopTopY - 25,
-          centerX + loopWidth * 0.85,
-          loopTopY + 55
+          centerX - loopWidth * 0.35,
+          loopTopY - 20,
+          centerX + loopWidth * 0.9,
+          loopTopY - 20,
+          centerX + loopWidth * 0.9,
+          loopTopY + 40
         );
-        // Return leg coming back down
-        ctx.lineTo(centerX + loopWidth * 0.85, h * 0.76);
+        ctx.lineTo(centerX + loopWidth * 0.9, h * 0.72);
         ctx.stroke();
 
-        // Bold Return Arrowhead on the U-turn leg
         ctx.setLineDash([]);
-        const arrowX = centerX + loopWidth * 0.85;
-        const arrowY = h * 0.78;
-        ctx.fillStyle = "#00ff88";
+        const arrowX = centerX + loopWidth * 0.9;
+        const arrowY = h * 0.74;
+        ctx.fillStyle = "#7dff52";
         ctx.beginPath();
-        ctx.moveTo(arrowX, arrowY + 22);
-        ctx.lineTo(arrowX - 22, arrowY - 12);
-        ctx.lineTo(arrowX + 22, arrowY - 12);
+        ctx.moveTo(arrowX, arrowY + 18);
+        ctx.lineTo(arrowX - 18, arrowY - 10);
+        ctx.lineTo(arrowX + 18, arrowY - 10);
         ctx.closePath();
         ctx.fill();
       } else {
-        // Standard / Turn / Sharp Turn Path with variable thickness from bottom to horizon
         let curveShift = 0;
-        let bendStart = 0.45; // where the turn bends sharply
+        let bendStart = 0.45;
 
         if (activeType === "right") {
-          curveShift = w * 0.24;
+          curveShift = w * 0.10;
           bendStart = 0.5;
         } else if (activeType === "left") {
-          curveShift = -w * 0.24;
+          curveShift = -w * 0.10;
           bendStart = 0.5;
         } else if (activeType === "sharp-right") {
-          curveShift = w * 0.36;
+          curveShift = w * 0.13;
           bendStart = 0.35;
         } else if (activeType === "sharp-left") {
-          curveShift = -w * 0.36;
+          curveShift = -w * 0.13;
           bendStart = 0.35;
         }
 
-        // Draw segmented thick dashes so line gets thicker as it approaches bottom
         const segments = 14;
         for (let i = 0; i < segments; i++) {
           const t1 = i / segments;
           const t2 = (i + 0.62) / segments;
 
-          // Perspective curve calculation
           const getPoint = (t) => {
-            // t=0 is bottom, t=1 is horizon
             const y = bottomY - (bottomY - horizonY) * Math.pow(t, 0.88);
             const bendT = Math.max(0, (t - (1 - bendStart)) / bendStart);
             const x = centerX + curveShift * Math.pow(bendT, 1.7);
@@ -870,8 +821,7 @@
           const p1 = getPoint(t1);
           const p2 = getPoint(t2);
 
-          // Much thicker line: 26px at bottom tapering to 7px at horizon
-          ctx.lineWidth = 26 * (1 - t1 * 0.72);
+          ctx.lineWidth = 24 * (1 - t1 * 0.72);
           ctx.beginPath();
           ctx.moveTo(p1.x, p1.y);
           ctx.lineTo(p2.x, p2.y);
